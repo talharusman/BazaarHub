@@ -42,3 +42,18 @@ export type ProductData = {
   optionGroups: OptionGroup[];
   addons: Addon[];
 };
+
+// The choices a buyer made, for example { Colour: "Cream Naples", Size: "Double 4FT6" }
+export type SelectedOptions = Record<string, string>;
+
+// The steps of an order (the seller moves it forward)
+export type OrderStatus = "New" | "Confirmed" | "Shipped" | "Delivered";
+
+// Where the order must be sent (typed in the fake checkout)
+export type ShippingAddress = {
+  fullName: string;
+  address: string;
+  city: string;
+  postcode: string;
+  phone: string;
+};

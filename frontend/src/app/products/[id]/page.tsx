@@ -1,11 +1,15 @@
 "use client";
 import { Suspense, use, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { getUser } from "@/lib/auth";
 import { OptionGroup, Product } from "@/types";
 import { calcPrice, discountPercent, formatPrice } from "@/lib/price";
 import Gallery from "@/components/Gallery";
 import OptionPicker from "@/components/OptionPicker";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,6 +40,8 @@ function ProductDetail({ id }: { id: string }) {
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [assembly, setAssembly] = useState(false);
   const [error, setError] = useState("");
+  const [adding, setAdding] = useState(false);
+  const router = useRouter();
 
   // Load the product, then select the first value of each group
   useEffect(() => {
@@ -50,6 +56,31 @@ function ProductDetail({ id }: { id: string }) {
   // Save the new choice of one group. The price is recalculated on every render.
   function handleChange(groupName: string, label: string) {
     setSelected({ ...selected, [groupName]: label });
+  }
+
+  // Add the chosen combination to the cart. We send only the choices: the server calculates the price.
+  async function handleAdd() {
+    const user = getUser();
+    if (!user) {
+      toast.error("Please log in to buy");
+      router.push("/login");
+      return;
+    }
+    if (user.role !== "buyer") {
+      toast.error("Only buyers can add to the basket");
+      return;
+    }
+    setAdding(true);
+    try {
+      await api("/cart/items", {
+        method: "POST",
+        body: JSON.stringify({ productId: product?._id, selectedOptions: selected, assembly }),
+      });
+      toast.success("Added to basket", { action: { label: "View basket", onClick: () => router.push("/cart") } });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not add to the basket");
+    }
+    setAdding(false);
   }
 
   if (error) return <p className="text-red-600">{error}</p>;
@@ -91,6 +122,10 @@ function ProductDetail({ id }: { id: string }) {
             </Label>
           </div>
         )}
+
+        <Button className="h-11 w-full" onClick={handleAdd} disabled={adding}>
+          {adding ? "Adding..." : `Add to Basket - ${formatPrice(price)}`}
+        </Button>
 
         <p className="whitespace-pre-line text-sm text-gray-700">{product.description}</p>
       </div>

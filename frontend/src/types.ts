@@ -63,3 +63,55 @@ export type Filters = {
   colours: string[];
   sizes: string[];
 };
+
+// The choices a buyer made, for example { Colour: "Cream Naples", Size: "Double 4FT6" }
+export type SelectedOptions = Record<string, string>;
+
+// One line in the cart (the product comes with its title and pictures)
+export type CartItem = {
+  _id: string;
+  product: { _id: string; title: string; images: string[] };
+  selectedOptions: SelectedOptions;
+  assembly: boolean;
+  unitPrice: number;
+  qty: number;
+};
+
+// The buyer's cart
+export type Cart = {
+  items: CartItem[];
+};
+
+// The steps of an order (the seller moves it forward)
+export type OrderStatus = "New" | "Confirmed" | "Shipped" | "Delivered";
+
+// Where the order must be sent
+export type ShippingAddress = {
+  fullName: string;
+  address: string;
+  city: string;
+  postcode: string;
+  phone: string;
+};
+
+// One line of an order (title and options are copied from the product)
+export type OrderItem = {
+  product: string;
+  title: string;
+  selectedOptions: SelectedOptions;
+  assembly: boolean;
+  unitPrice: number;
+  qty: number;
+};
+
+// An order: one buyer, one seller
+export type Order = {
+  _id: string;
+  buyer: string;
+  seller: string;
+  items: OrderItem[];
+  total: number;
+  status: OrderStatus;
+  shippingAddress: ShippingAddress;
+  createdAt: string;
+};

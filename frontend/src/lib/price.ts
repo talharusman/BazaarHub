@@ -26,3 +26,11 @@ export function discountPercent(basePrice: number, compareAtPrice: number): numb
   if (compareAtPrice <= basePrice) return 0;
   return Math.round(((compareAtPrice - basePrice) / compareAtPrice) * 100);
 }
+
+// Turn the chosen options into text lines for the cart and orders,
+// for example ["Colour: Cream Naples", "Size: Double 4FT6", "Assembly: Yes"]
+export function describeOptions(selectedOptions: Record<string, string>, assembly: boolean): string[] {
+  const lines = Object.entries(selectedOptions).map(([group, label]) => `${group}: ${label}`);
+  if (assembly) lines.push("Assembly: Yes");
+  return lines;
+}

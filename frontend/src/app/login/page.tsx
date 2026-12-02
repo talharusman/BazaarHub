@@ -17,7 +17,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  // Send email and password to the backend, save the token, go home
+  // Send email and password to the backend, save the token, go to the page for the role
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
@@ -27,7 +27,10 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
       saveLogin(data.token, data.user);
-      router.push("/");
+      // Send each role to its own starting page
+      if (data.user.role === "seller") router.push("/seller/products");
+      else if (data.user.role === "admin") router.push("/admin");
+      else router.push("/");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Login failed");
     }

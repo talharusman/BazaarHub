@@ -5,6 +5,8 @@ import mongoose from "mongoose";
 import { connectDB } from "./db";
 import authRoutes from "./routes/auth";
 import productRoutes from "./routes/products";
+import cartRoutes from "./routes/cart";
+import orderRoutes from "./routes/orders";
 
 dotenv.config();
 
@@ -19,6 +21,10 @@ app.use("/api/auth", authRoutes);
 
 // Product routes: seller create, edit, list, upload
 app.use("/api/products", productRoutes);
+
+// Cart and order routes (buyer cart, fake checkout, seller orders)
+app.use("/api/cart", cartRoutes);
+app.use("/api/orders", orderRoutes);
 
 // Health check: tells the frontend the API is alive and if the database is connected
 app.get("/api/health", async (req: Request, res: Response) => {
