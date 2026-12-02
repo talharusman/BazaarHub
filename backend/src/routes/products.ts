@@ -7,6 +7,7 @@ import User from "../models/User";
 import { requireAuth, requireRole, AuthRequest } from "../middleware/auth";
 import { connectDB } from "../db";
 import { ProductData } from "../types";
+import { lowestPrice } from "../utils/price";
 
 const router = Router();
 
@@ -128,6 +129,87 @@ router.get("/mine/:id", requireAuth, requireRole("seller"), async (req: AuthRequ
     const id = String(req.params.id);
     if (!mongoose.isValidObjectId(id)) return res.status(404).json({ error: "Product not found" });
     const product = await Product.findOne({ _id: id, seller: req.user?.id });
+    if (!product) return res.status(404).json({ error: "Product not found" });
+    res.json(product);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// Make a search text safe to use inside a regular expression
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// PUBLIC: the values for the filter dropdowns, taken from the approved products
+router.get("/filters", async (req: Request, res: Response) => {
+  try {
+    await connectDB();
+    const products = await Product.find({ status: "approved" });
+    const categories = new Set<string>();
+    const colours = new Set<string>();
+    const sizes = new Set<string>();
+
+    for (const product of products) {
+      if (product.category) categories.add(product.category);
+      for (const group of product.optionGroups) {
+        // Colours are the swatch group. Sizes are the group called "Size".
+        if (group.type === "swatch") group.values.forEach((v: { label: string }) => colours.add(v.label));
+        if (/^size$/i.test(group.name)) group.values.forEach((v: { label: string }) => sizes.add(v.label));
+      }
+    }
+    res.json({ categories: [...categories].sort(), colours: [...colours].sort(), sizes: [...sizes] });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// PUBLIC: list approved products. Optional filters: q, category, colour, size, minPrice, maxPrice
+router.get("/", async (req: Request, res: Response) => {
+  try {
+    await connectDB();
+    const { q, category, colour, size, minPrice, maxPrice } = req.query;
+    const filter: Record<string, unknown> = { status: "approved" };
+
+    if (typeof q === "string" && q.trim()) filter.title = new RegExp(escapeRegex(q.trim()), "i");
+    if (typeof category === "string" && category) filter.category = category;
+
+    // Colour and size are looked up inside the option groups
+    const groupFilters: object[] = [];
+    if (typeof colour === "string" && colour) {
+      groupFilters.push({ optionGroups: { $elemMatch: { type: "swatch", "values.label": colour } } });
+    }
+    if (typeof size === "string" && size) {
+      groupFilters.push({ optionGroups: { $elemMatch: { name: /^size$/i, "values.label": size } } });
+    }
+    if (groupFilters.length > 0) filter.$and = groupFilters;
+
+    const products = await Product.find(filter).sort({ _id: -1 });
+
+    // Add the "from" price to each product, then apply the price range
+    let list = products.map((p) => ({ ...p.toObject(), fromPrice: lowestPrice(p) }));
+    if (typeof minPrice === "string" && minPrice !== "" && !isNaN(Number(minPrice))) {
+      list = list.filter((p) => p.fromPrice >= Number(minPrice));
+    }
+    if (typeof maxPrice === "string" && maxPrice !== "" && !isNaN(Number(maxPrice))) {
+      list = list.filter((p) => p.fromPrice <= Number(maxPrice));
+    }
+    res.json(list);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// PUBLIC: get one approved product (the product page)
+router.get("/:id", async (req: Request, res: Response) => {
+  try {
+    await connectDB();
+    const id = String(req.params.id);
+    if (!mongoose.isValidObjectId(id)) return res.status(404).json({ error: "Product not found" });
+    const product = await Product.findOne({ _id: id, status: "approved" });
     if (!product) return res.status(404).json({ error: "Product not found" });
     res.json(product);
   } catch (error) {

@@ -54,4 +54,12 @@ export type Product = ProductData & {
   _id: string;
   seller: string;
   status: "pending" | "approved" | "hidden";
+  fromPrice?: number; // lowest possible price, added by the backend in the product list
+};
+
+// The values shown in the filter dropdowns (sent by /products/filters)
+export type Filters = {
+  categories: string[];
+  colours: string[];
+  sizes: string[];
 };
