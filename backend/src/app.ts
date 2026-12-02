@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 import { connectDB } from "./db";
 import authRoutes from "./routes/auth";
+import productRoutes from "./routes/products";
 
 dotenv.config();
 
@@ -15,6 +16,9 @@ app.use(express.json());
 
 // Auth routes: /api/auth/signup, /login, /me
 app.use("/api/auth", authRoutes);
+
+// Product routes: seller create, edit, list, upload
+app.use("/api/products", productRoutes);
 
 // Health check: tells the frontend the API is alive and if the database is connected
 app.get("/api/health", async (req: Request, res: Response) => {

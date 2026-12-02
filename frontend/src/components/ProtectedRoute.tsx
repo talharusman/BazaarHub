@@ -13,6 +13,8 @@ export default function ProtectedRoute({ roles, children }: { roles: Role[]; chi
   useEffect(() => {
     const user = getUser();
     if (user && roles.includes(user.role)) {
+      // localStorage only exists in the browser, so we must read it inside useEffect
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAllowed(true);
     } else {
       router.push("/login");

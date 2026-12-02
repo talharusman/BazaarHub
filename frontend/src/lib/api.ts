@@ -5,7 +5,9 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 // One small fetch helper: calls the backend, adds the login token, returns the JSON answer
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = {};
+  // File uploads (FormData) set their own Content-Type, so only JSON gets this header
+  if (!(options.body instanceof FormData)) headers["Content-Type"] = "application/json";
   const token = typeof window !== "undefined" ? getToken() : null;
   if (token) headers.Authorization = `Bearer ${token}`;
 
