@@ -1,16 +1,69 @@
+"use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { getUser, clearLogin } from "@/lib/auth";
+import { User } from "@/types";
+import { Button } from "@/components/ui/button";
 
-// Top bar shown on every page (links by role come in Phase 2)
+// Top bar shown on every page. The links change with the user's role.
+// It is a client component because it reads the login from localStorage.
 export default function Navbar() {
+  const [user, setUser] = useState<User | null>(null);
+  const router = useRouter();
+
+  // Read the user at start, and again whenever the login changes
+  useEffect(() => {
+    const load = () => setUser(getUser());
+    load();
+    window.addEventListener("auth-changed", load);
+    return () => window.removeEventListener("auth-changed", load);
+  }, []);
+
+  // Log out and go to the login page
+  function logout() {
+    clearLogin();
+    router.push("/login");
+  }
+
+  const linkClass = "flex h-11 items-center px-2 text-sm";
+
   return (
     <header className="border-b bg-white">
-      <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+      <nav className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between px-4">
         <Link href="/" className="text-xl font-bold">
           BazaarHub
         </Link>
-        <Link href="/login" className="flex h-11 items-center px-2 text-sm">
-          Login
-        </Link>
+
+        <div className="flex flex-wrap items-center">
+          {!user && (
+            <>
+              <Link href="/login" className={linkClass}>Login</Link>
+              <Link href="/signup" className={linkClass}>Sign up</Link>
+            </>
+          )}
+          {user?.role === "buyer" && (
+            <>
+              <Link href="/cart" className={linkClass}>Cart</Link>
+              <Link href="/orders" className={linkClass}>My orders</Link>
+            </>
+          )}
+          {user?.role === "seller" && (
+            <>
+              <Link href="/seller/products" className={linkClass}>My products</Link>
+              <Link href="/seller/orders" className={linkClass}>Orders</Link>
+            </>
+          )}
+          {user?.role === "admin" && (
+            <Link href="/admin" className={linkClass}>Admin</Link>
+          )}
+          {user && (
+            <>
+              <span className="px-2 text-sm text-gray-500">{user.name}</span>
+              <Button variant="outline" className="h-11" onClick={logout}>Log out</Button>
+            </>
+          )}
+        </div>
       </nav>
     </header>
   );
