@@ -10,10 +10,15 @@ const DEFAULT_MODEL = "qwen/qwen3.8-27b";
 
 // What we ask the AI to do. We ask for JSON only, so it is easy to read.
 const PROMPT =
-  "You help a seller list a product in an online marketplace. Look at the product photo. " +
+  "You are a product copywriter for an online marketplace. A seller uploaded a photo of the product they want to sell. " +
+  "Identify the MAIN PRODUCT only. Ignore the room, the wall, the floor, other furniture, bedding, props, people and any text or logo in the photo. " +
   'Reply with ONLY a JSON object, no other text, in this exact shape: {"title": "...", "description": "..."}. ' +
-  "The title is short (maximum 80 characters). The description is 2 or 3 plain sentences. " +
-  "Only describe what you can see in the photo. Do not invent a price, a brand or measurements.";
+  'The title is a clean product name in the style of an online shop, for example "Prague Divan Bed - Cream Naples": ' +
+  "product type, then a dash, then the main colour or fabric. Maximum 70 characters. Do not use words like photo, image, picture, shown or white background. " +
+  "The description is 2 sentences of friendly selling text for the product page, " +
+  "for example: \"A stylish divan bed with a deep padded headboard option and a choice of fabrics. Pick your colour, size, storage and base to build the bed you need.\" " +
+  "Talk about the product, its style, its material and how the buyer can choose options. " +
+  "Do not describe the scene or the background. Do not invent a price, a brand name or measurements.";
 
 // The answer we send back to the browser
 type Described = {
