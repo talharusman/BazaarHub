@@ -240,6 +240,9 @@ router.post("/", requireAuth, requireRole("seller"), async (req: AuthRequest, re
 router.put("/:id", requireAuth, requireRole("seller"), async (req: AuthRequest, res: Response) => {
   try {
     await connectDB();
+    if (!(await isSellerApproved(req.user?.id))) {
+      return res.status(403).json({ error: "Your seller account is not approved yet" });
+    }
     const id = String(req.params.id);
     if (!mongoose.isValidObjectId(id)) return res.status(404).json({ error: "Product not found" });
     const message = checkProduct(req.body);

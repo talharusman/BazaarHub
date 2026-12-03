@@ -115,3 +115,20 @@ export type Order = {
   shippingAddress: ShippingAddress;
   createdAt: string;
 };
+
+// A seller as shown in the admin table
+export type SellerRow = {
+  _id: string;
+  name: string;
+  email: string;
+  approved: boolean;
+};
+
+// A product as shown in the admin table (the seller's name comes with it)
+export type AdminProduct = {
+  _id: string;
+  title: string;
+  basePrice: number;
+  status: "pending" | "approved" | "hidden";
+  seller: { name: string; email: string } | null;
+};
