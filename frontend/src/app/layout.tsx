@@ -1,18 +1,28 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import RegisterSW from "@/components/RegisterSW";
 import { Toaster } from "@/components/ui/sonner";
 
+// The variable is called --font-sans because shadcn's globals.css uses that name
 const geistSans = Geist({
-  variable: "--font-geist-sans",
+  variable: "--font-sans",
   subsets: ["latin"],
 });
 
-// Page title shown in the browser tab
+// Page title, and the PWA settings: the manifest link, the icon and the iPhone "app" mode
 export const metadata: Metadata = {
   title: "BazaarHub",
   description: "A small multi-vendor marketplace",
+  manifest: "/manifest.json",
+  icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
+  appleWebApp: { capable: true, title: "BazaarHub", statusBarStyle: "default" },
+};
+
+// Colour of the phone's top bar when the app is installed
+export const viewport: Viewport = {
+  themeColor: "#111827",
 };
 
 // Layout wraps every page: Navbar on top, page content below
@@ -23,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Navbar />
         <main className="mx-auto w-full max-w-6xl flex-1 p-4">{children}</main>
         <Toaster />
+        <RegisterSW />
       </body>
     </html>
   );

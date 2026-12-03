@@ -11,9 +11,13 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <Link href={`/products/${product._id}`} className="block overflow-hidden rounded-lg border bg-white">
       <div className="relative">
-        {/* Plain img tag: the pictures come from different websites */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={product.images[0]} alt={product.title} className="aspect-square w-full object-cover" />
+        {/* Plain img tag: the pictures come from different websites. A grey box is shown if there is no picture. */}
+        {product.images[0] ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={product.images[0]} alt={product.title} className="aspect-square w-full object-cover" />
+        ) : (
+          <div className="aspect-square w-full bg-gray-100" />
+        )}
         {percent > 0 && <Badge className="absolute top-2 left-2 bg-red-600 text-white">{percent}% OFF</Badge>}
       </div>
       <div className="space-y-1 p-3">

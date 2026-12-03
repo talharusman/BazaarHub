@@ -97,39 +97,48 @@ function ProductDetail({ id }: { id: string }) {
   const addon = product.addons[0];
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      {/* key={colour} makes the gallery start again at the first picture when the colour changes */}
-      <Gallery key={colour} images={images} title={titleFor(product, colourGroup, colour)} />
-
-      <div className="space-y-5">
-        <h1 className="text-2xl font-bold">{titleFor(product, colourGroup, colour)}</h1>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-3xl font-bold">{formatPrice(price)}</span>
-          {product.compareAtPrice > 0 && (
-            <span className="text-lg text-gray-500 line-through">{formatPrice(product.compareAtPrice)}</span>
-          )}
-          {percent > 0 && <Badge className="bg-red-600 text-white">{percent}% OFF</Badge>}
-        </div>
-
-        <OptionPicker groups={product.optionGroups} selected={selected} onChange={handleChange} />
-
-        {addon && (
-          <div className="flex min-h-11 items-center gap-3">
-            <Checkbox id="assembly" checked={assembly} onCheckedChange={(checked) => setAssembly(checked === true)} />
-            <Label htmlFor="assembly" className="min-h-11 flex-1 cursor-pointer">
-              {addon.name} (+{formatPrice(addon.price)})
-            </Label>
+    <>
+      {/* pb-24 leaves room so the sticky bar does not cover the end of the page */}
+      <div className="grid gap-6 pb-24 md:grid-cols-2">
+        {/* key={colour} makes the gallery start again at the first picture when the colour changes */}
+        <Gallery key={colour} images={images} title={titleFor(product, colourGroup, colour)} />
+  
+        <div className="space-y-5">
+          <h1 className="text-2xl font-bold">{titleFor(product, colourGroup, colour)}</h1>
+  
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-3xl font-bold">{formatPrice(price)}</span>
+            {product.compareAtPrice > 0 && (
+              <span className="text-lg text-gray-500 line-through">{formatPrice(product.compareAtPrice)}</span>
+            )}
+            {percent > 0 && <Badge className="bg-red-600 text-white">{percent}% OFF</Badge>}
           </div>
-        )}
-
-        <Button className="h-11 w-full" onClick={handleAdd} disabled={adding}>
-          {adding ? "Adding..." : `Add to Basket - ${formatPrice(price)}`}
-        </Button>
-
-        <p className="whitespace-pre-line text-sm text-gray-700">{product.description}</p>
+  
+          <OptionPicker groups={product.optionGroups} selected={selected} onChange={handleChange} />
+  
+          {addon && (
+            <div className="flex min-h-11 items-center gap-3">
+              <Checkbox id="assembly" className="size-6" checked={assembly} onCheckedChange={(checked) => setAssembly(checked === true)} />
+              <Label htmlFor="assembly" className="min-h-11 flex-1 cursor-pointer">
+                {addon.name} (+{formatPrice(addon.price)})
+              </Label>
+            </div>
+          )}
+  
+          <p className="whitespace-pre-line text-sm text-gray-700">{product.description}</p>
+        </div>
       </div>
-    </div>
+
+      {/* Sticky bar: always at the bottom of the screen, easy to reach with a thumb */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-3">
+          <span className="text-xl font-bold">{formatPrice(price)}</span>
+          <Button className="h-11 flex-1" onClick={handleAdd} disabled={adding}>
+            {adding ? "Adding..." : "Add to Basket"}
+          </Button>
+        </div>
+      </div>
+    </>
   );
 }
 

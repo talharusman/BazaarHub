@@ -44,7 +44,7 @@ function CheckoutContent() {
   const total = cart.items.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
 
   return (
-    <div className="mx-auto max-w-lg space-y-6">
+    <div className="mx-auto max-w-lg space-y-6 pb-24">
       <h1 className="text-2xl font-bold">Checkout</h1>
 
       <ul className="space-y-2 rounded-lg border p-3 text-sm">
@@ -81,9 +81,15 @@ function CheckoutContent() {
           <Input id="phone" type="tel" className="h-11" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         </div>
         <p className="text-sm text-gray-500">This is a demo checkout. No payment is taken.</p>
-        <Button type="submit" className="h-11 w-full" disabled={placing}>
-          {placing ? "Placing order..." : "Place order"}
-        </Button>
+        {/* Sticky bar: the total and the Place order button stay at the bottom of the screen */}
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3">
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+            <span className="text-lg font-bold">{formatPrice(total)}</span>
+            <Button type="submit" className="h-11 flex-1" disabled={placing}>
+              {placing ? "Placing order..." : "Place order"}
+            </Button>
+          </div>
+        </div>
       </form>
     </div>
   );

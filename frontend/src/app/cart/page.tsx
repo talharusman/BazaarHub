@@ -44,14 +44,18 @@ function CartContent() {
   const total = cart.items.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-24">
       <h1 className="text-2xl font-bold">Your basket</h1>
 
       <ul className="space-y-3">
         {cart.items.map((item) => (
           <li key={item._id} className="flex gap-3 rounded-lg border p-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.product.images[0]} alt={item.product.title} className="size-20 shrink-0 rounded-md object-cover" />
+            {item.product.images[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={item.product.images[0]} alt={item.product.title} className="size-20 shrink-0 rounded-md object-cover" />
+            ) : (
+              <div className="size-20 shrink-0 rounded-md bg-gray-100" />
+            )}
             <div className="min-w-0 flex-1 space-y-2">
               <p className="font-medium">{item.product.title}</p>
               <ul className="text-xs text-gray-600">
@@ -73,11 +77,14 @@ function CartContent() {
         ))}
       </ul>
 
-      <div className="flex items-center justify-between border-t pt-4">
-        <span className="text-lg font-bold">Total: {formatPrice(total)}</span>
-        <Link href="/checkout" className={buttonVariants({ className: "h-11" })}>
-          Checkout
-        </Link>
+      {/* Sticky bar: the total and the Checkout button stay at the bottom of the screen */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+          <span className="text-lg font-bold">Total: {formatPrice(total)}</span>
+          <Link href="/checkout" className={buttonVariants({ className: "h-11 px-8" })}>
+            Checkout
+          </Link>
+        </div>
       </div>
     </div>
   );

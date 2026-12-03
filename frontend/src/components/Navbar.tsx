@@ -26,12 +26,13 @@ export default function Navbar() {
     router.push("/login");
   }
 
-  const linkClass = "flex h-11 items-center px-2 text-sm";
+  // h-11 and min-w-11 make every link at least 44px (easy to tap)
+  const linkClass = "flex h-11 min-w-11 items-center justify-center px-2 text-sm";
 
   return (
     <header className="border-b bg-white">
       <nav className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between px-4">
-        <Link href="/" className="text-xl font-bold">
+        <Link href="/" className="flex h-11 items-center text-xl font-bold">
           BazaarHub
         </Link>
 
@@ -59,7 +60,7 @@ export default function Navbar() {
           )}
           {user && (
             <>
-              <span className="px-2 text-sm text-gray-500">{user.name}</span>
+              <span className="hidden px-2 text-sm text-gray-500 sm:inline">{user.name}</span>
               <Button variant="outline" className="h-11" onClick={logout}>Log out</Button>
             </>
           )}

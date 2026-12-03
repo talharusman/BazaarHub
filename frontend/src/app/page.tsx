@@ -19,7 +19,7 @@ type SearchValues = {
 };
 
 const emptySearch: SearchValues = { q: "", category: "", colour: "", size: "", minPrice: "", maxPrice: "" };
-const selectClass = "h-11 rounded-md border bg-white px-2 text-sm";
+const selectClass = "h-11 w-full min-w-0 rounded-md border bg-white px-2 text-sm";
 
 // Ask the backend for the products that match the search and filters
 function getProducts(search: SearchValues): Promise<Product[]> {

@@ -254,8 +254,8 @@ export default function SellerProductForm({ productId }: { productId?: string })
         </CardHeader>
         <CardContent className="space-y-3">
           {form.addons.map((addon, index) => (
-            <div key={index} className="flex gap-2">
-              <Input className="h-11" placeholder="Name, e.g. Professional Assembly" value={addon.name} onChange={(e) => changeAddon(index, { ...addon, name: e.target.value })} />
+            <div key={index} className="flex flex-wrap gap-2">
+              <Input className="h-11 w-full sm:w-auto sm:flex-1" placeholder="Name, e.g. Professional Assembly" value={addon.name} onChange={(e) => changeAddon(index, { ...addon, name: e.target.value })} />
               <Input type="number" step="0.01" min="0" className="h-11 w-28" title="Price (£)" value={addon.price} onChange={(e) => changeAddon(index, { ...addon, price: Number(e.target.value) })} />
               <Button type="button" variant="outline" className="h-11" onClick={() => setForm({ ...form, addons: form.addons.filter((_, i) => i !== index) })}>
                 Remove
