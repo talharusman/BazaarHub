@@ -6,7 +6,7 @@ const router = Router();
 // Groq uses the same format as OpenAI, so we call it with a normal fetch (no extra package)
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 // A Groq model that can look at images. Can be changed with GROQ_MODEL in .env
-const DEFAULT_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+const DEFAULT_MODEL = "qwen/qwen3.8-27b";
 
 // What we ask the AI to do. We ask for JSON only, so it is easy to read.
 const PROMPT =
@@ -61,7 +61,7 @@ router.post("/describe-product", requireAuth, requireRole("seller"), async (req:
       },
       body: JSON.stringify({
         model: process.env.GROQ_MODEL || DEFAULT_MODEL,
-        max_tokens: 500,
+        max_tokens: 800,
         temperature: 0.3,
         messages: [
           {
