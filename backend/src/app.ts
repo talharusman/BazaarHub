@@ -8,6 +8,7 @@ import productRoutes from "./routes/products";
 import cartRoutes from "./routes/cart";
 import orderRoutes from "./routes/orders";
 import adminRoutes from "./routes/admin";
+import aiRoutes from "./routes/ai";
 
 dotenv.config();
 
@@ -29,6 +30,9 @@ app.use("/api/orders", orderRoutes);
 
 // Admin routes: approve or block sellers, approve or hide products
 app.use("/api/admin", adminRoutes);
+
+// AI route: describe a product photo (seller only)
+app.use("/api/ai", aiRoutes);
 
 // Health check: tells the frontend the API is alive and if the database is connected
 app.get("/api/health", async (req: Request, res: Response) => {

@@ -30,6 +30,7 @@ export default function SellerProductForm({ productId }: { productId?: string })
   const [form, setForm] = useState<ProductData>(emptyProduct);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [describing, setDescribing] = useState(false);
   const router = useRouter();
 
   // When editing, load the product from the backend
@@ -63,6 +64,28 @@ export default function SellerProductForm({ productId }: { productId?: string })
     }
     setUploading(false);
     e.target.value = "";
+  }
+
+  // Ask the AI (through our backend) to write a title and description from the first photo.
+  // If it fails, we only show a message. The seller can always type the text by hand.
+  async function handleDescribe() {
+    if (form.images.length === 0) {
+      toast.error("Upload a photo first");
+      return;
+    }
+    setDescribing(true);
+    try {
+      const result = await api<{ title: string; description: string }>("/ai/describe-product", {
+        method: "POST",
+        body: JSON.stringify({ imageUrl: form.images[0] }),
+      });
+      setForm((old) => ({ ...old, title: result.title, description: result.description }));
+      toast.success("Title and description filled in. Please check them.");
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "The AI failed.";
+      toast.error(`${reason} You can type the title and description yourself.`);
+    }
+    setDescribing(false);
   }
 
   // Remove one image from the list
@@ -193,6 +216,10 @@ export default function SellerProductForm({ productId }: { productId?: string })
           </div>
           <Input type="file" accept="image/*" multiple className="h-11" disabled={uploading || form.images.length >= 8} onChange={handleFiles} />
           {uploading && <p className="text-sm">Uploading...</p>}
+          <Button type="button" variant="outline" className="h-11 w-full" onClick={handleDescribe} disabled={describing || uploading || form.images.length === 0}>
+            {describing ? "Looking at the photo..." : "Generate title and description from photo"}
+          </Button>
+          <p className="text-sm text-gray-500">The AI uses your first photo. It fills the Title and Description above, and you can edit them.</p>
         </CardContent>
       </Card>
 
