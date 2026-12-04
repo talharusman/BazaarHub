@@ -18,18 +18,32 @@ const fraunces = Fraunces({
   subsets: ["latin"],
 });
 
-// Page title, and the PWA settings: the manifest link, the icon and the iPhone "app" mode
+const description =
+  "BazaarHub is a multi-vendor furniture marketplace. Choose your colour, size and extras, see the price update, and follow your order.";
+
+// Page title and description for search engines, the share picture, the icons and the PWA settings
 export const metadata: Metadata = {
-  title: "BazaarHub",
-  description: "A small multi-vendor marketplace",
+  title: "BazaarHub | Furniture marketplace",
+  description,
+  applicationName: "BazaarHub",
+  keywords: ["furniture", "divan beds", "bed frames", "marketplace", "BazaarHub"],
+  openGraph: {
+    type: "website",
+    siteName: "BazaarHub",
+    title: "BazaarHub | Furniture marketplace",
+    description,
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "BazaarHub" }],
+  },
+  twitter: { card: "summary_large_image", title: "BazaarHub | Furniture marketplace", description, images: ["/og-image.png"] },
   manifest: "/manifest.json",
-  icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
+  // favicon.ico in this folder is added by Next.js on its own
+  icons: { icon: [{ url: "/logo.svg", type: "image/svg+xml" }], apple: "/icon-192.png" },
   appleWebApp: { capable: true, title: "BazaarHub", statusBarStyle: "default" },
 };
 
 // Colour of the phone's top bar when the app is installed
 export const viewport: Viewport = {
-  themeColor: "#111827",
+  themeColor: "#23201D",
 };
 
 // Layout wraps every page: Navbar on top, page content below

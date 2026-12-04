@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Hides the round Next.js "N" button shown during local development
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

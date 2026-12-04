@@ -384,7 +384,8 @@ function AdminContent() {
       {menuOpen && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setMenuOpen(false)} />}
 
       <aside className={`fixed inset-y-0 left-0 z-50 w-64 overflow-y-auto bg-[#23201D] p-4 text-white/75 lg:static ${menuOpen ? "block" : "hidden lg:block"}`}>
-        <p className="px-3 font-display text-2xl text-[#FAF6F1]">Bazaar<span className="text-[#C96F4A]">Hub</span><span className="text-[#E0A458]">.</span></p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <p className="px-3 font-display text-2xl text-[#FAF6F1]"><img src="/logo.svg" alt="" className="mr-2 inline-block size-8 rounded-lg ring-1 ring-white/20 align-middle" />Bazaar<span className="text-[#C96F4A]">Hub</span><span className="text-[#E0A458]">.</span></p>
         <p className="mt-2 px-3 text-[10px] font-semibold tracking-widest text-[#E0A458] uppercase">Admin portal</p>
         {menu.map((section) => (
           <div key={section.title} className="mt-4">

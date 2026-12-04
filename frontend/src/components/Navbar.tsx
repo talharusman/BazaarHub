@@ -64,6 +64,8 @@ function SellerHeader({ name, pathname, onLogout }: { name: string; pathname: st
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex min-h-18 flex-wrap items-center gap-x-4">
           <Link href="/seller/products" className="flex h-11 items-center font-display text-2xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="" className="mr-2 inline-block size-8 align-middle" />
             Bazaar<span className="text-[#C96F4A]">Hub</span><span className="text-[#E0A458]">.</span>
           </Link>
           <span className="flex items-center gap-2 rounded-full bg-[#23201D] px-3 py-1 text-[11px] font-semibold tracking-widest text-[#E0A458] uppercase">
@@ -144,6 +146,8 @@ export default function Navbar() {
     <header className="border-b border-[#E6DACB] bg-[#FAF6F1]">
       <nav className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between px-4">
         <Link href="/" className="flex h-11 items-center font-display text-2xl">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="" className="mr-2 inline-block size-8 align-middle" />
           Bazaar<span className="text-[#C96F4A]">Hub</span><span className="text-[#E0A458]">.</span>
         </Link>
         <div className="flex flex-wrap items-center">
@@ -199,7 +203,8 @@ export function Footer() {
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-8 border-b border-white/10 pb-8 sm:grid-cols-2 md:grid-cols-[1.7fr_1fr_1fr_1fr]">
           <div>
-            <p className="font-display text-3xl text-[#FAF6F1]">Bazaar<span className="text-[#C96F4A]">Hub</span>.</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <p className="font-display text-3xl text-[#FAF6F1]"><img src="/logo.svg" alt="" className="mr-2 inline-block size-8 rounded-lg ring-1 ring-white/20 align-middle" />Bazaar<span className="text-[#C96F4A]">Hub</span>.</p>
             <p className="mt-4 max-w-xs text-sm leading-relaxed">
               A marketplace for independent furniture and homeware makers. Small workshops, honest materials, made to last.
             </p>

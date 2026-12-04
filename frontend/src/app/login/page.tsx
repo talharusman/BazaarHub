@@ -44,6 +44,8 @@ export default function LoginPage() {
       {/* Brand panel: the short version on phones, the full text on wide screens */}
       <aside className="flex flex-col gap-6 bg-[#2A2521] bg-[radial-gradient(circle_at_18%_12%,rgba(224,164,88,.3),transparent_60%),radial-gradient(circle_at_88%_92%,rgba(201,111,74,.42),transparent_62%)] p-7 text-[#FAF6F1] md:p-12">
         <Link href="/" className="flex h-11 items-center font-display text-2xl">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="" className="mr-2 inline-block size-8 rounded-lg ring-1 ring-white/20 align-middle" />
           Bazaar<span className="text-[#E0A458]">Hub</span><span className="text-[#C96F4A]">.</span>
         </Link>
         <div className="md:my-auto">

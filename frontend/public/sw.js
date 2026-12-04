@@ -1,7 +1,7 @@
 // A very small service worker: it keeps the app shell (our own pages and files) for offline use.
 // It never touches the backend API, because the API lives on another address.
-const CACHE = "bazaarhub-shell-v1";
-const SHELL = ["/", "/login", "/manifest.json", "/icon-192.png", "/icon-512.png"];
+const CACHE = "bazaarhub-shell-v2";
+const SHELL = ["/", "/login", "/manifest.json", "/logo.svg", "/icon-192.png", "/icon-512.png"];
 
 // When installed: save the main pages and icons
 self.addEventListener("install", (event) => {
