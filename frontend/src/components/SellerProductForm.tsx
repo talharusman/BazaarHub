@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { formatPrice } from "@/lib/price";
 import { Addon, OptionGroup, OptionValue, Product, ProductData } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +24,11 @@ const emptyProduct: ProductData = {
 };
 
 // Same style for the small native dropdown
-const selectClass = "h-11 rounded-md border bg-white px-2 text-sm";
+const selectClass = "h-11 rounded-xl border bg-white px-2 text-sm";
+// Shared looks for the white panels, their titles and the text boxes
+const panelClass = "rounded-xl border border-[#E6DACB] bg-white ring-0";
+const titleClass = "font-display text-xl";
+const inputClass = "h-11 rounded-xl bg-[#FAF6F1] px-4";
 
 // The form used to add and to edit a product. If productId is given, it loads and edits that product.
 export default function SellerProductForm({ productId }: { productId?: string }) {
@@ -163,16 +168,17 @@ export default function SellerProductForm({ productId }: { productId?: string })
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 pb-8">
+    <form onSubmit={handleSubmit} className="grid items-start gap-6 pb-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0 space-y-6">
       {/* Basic details */}
-      <Card>
+      <Card className={panelClass}>
         <CardHeader>
-          <CardTitle>Details</CardTitle>
+          <CardTitle className={titleClass}>Details</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="title">Title</Label>
-            <Input id="title" className="h-11" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+            <Input id="title" className={inputClass} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
           </div>
           <div className="space-y-2">
             <Label htmlFor="description">Description</Label>
@@ -180,16 +186,16 @@ export default function SellerProductForm({ productId }: { productId?: string })
           </div>
           <div className="space-y-2">
             <Label htmlFor="category">Category</Label>
-            <Input id="category" className="h-11" placeholder="Furniture > Divan Beds" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
+            <Input id="category" className={inputClass} placeholder="Furniture > Divan Beds" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="basePrice">Base price (£)</Label>
-              <Input id="basePrice" type="number" step="0.01" min="0" className="h-11" value={form.basePrice} onChange={(e) => setForm({ ...form, basePrice: Number(e.target.value) })} required />
+              <Input id="basePrice" type="number" step="0.01" min="0" className={inputClass} value={form.basePrice} onChange={(e) => setForm({ ...form, basePrice: Number(e.target.value) })} required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="compareAtPrice">Compare-at price (£)</Label>
-              <Input id="compareAtPrice" type="number" step="0.01" min="0" className="h-11" value={form.compareAtPrice} onChange={(e) => setForm({ ...form, compareAtPrice: Number(e.target.value) })} />
+              <Input id="compareAtPrice" type="number" step="0.01" min="0" className={inputClass} value={form.compareAtPrice} onChange={(e) => setForm({ ...form, compareAtPrice: Number(e.target.value) })} />
             </div>
           </div>
           <p className="text-sm text-gray-500">The compare-at price is shown crossed out. Use 0 for none.</p>
@@ -197,9 +203,9 @@ export default function SellerProductForm({ productId }: { productId?: string })
       </Card>
 
       {/* Images */}
-      <Card>
+      <Card className={panelClass}>
         <CardHeader>
-          <CardTitle>Images ({form.images.length}/8)</CardTitle>
+          <CardTitle className={titleClass}>Images ({form.images.length}/8)</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -224,9 +230,9 @@ export default function SellerProductForm({ productId }: { productId?: string })
       </Card>
 
       {/* Option groups: the seller creates them, nothing is fixed in the code */}
-      <Card>
+      <Card className={panelClass}>
         <CardHeader>
-          <CardTitle>Options (Colour, Size, Storage...)</CardTitle>
+          <CardTitle className={titleClass}>Options (Colour, Size, Storage...)</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {form.optionGroups.map((group, gi) => (
@@ -275,9 +281,9 @@ export default function SellerProductForm({ productId }: { productId?: string })
       </Card>
 
       {/* Add-ons */}
-      <Card>
+      <Card className={panelClass}>
         <CardHeader>
-          <CardTitle>Add-ons (optional extras)</CardTitle>
+          <CardTitle className={titleClass}>Add-ons (optional extras)</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {form.addons.map((addon, index) => (
@@ -295,9 +301,29 @@ export default function SellerProductForm({ productId }: { productId?: string })
         </CardContent>
       </Card>
 
-      <Button type="submit" className="h-11 w-full" disabled={saving || uploading}>
-        {saving ? "Saving..." : "Save product"}
-      </Button>
+      </div>
+
+      {/* Summary box with the save button. It stays in view on wide screens. */}
+      <aside className="rounded-xl bg-[#23201D] p-6 text-[#FAF6F1] lg:sticky lg:top-4">
+        <p className="font-display text-xl">Ready to publish?</p>
+        <dl className="mt-4 divide-y divide-white/10 text-sm">
+          {[
+            ["Photos", `${form.images.length} of 8`],
+            ["Option groups", form.optionGroups.length],
+            ["Total choices", form.optionGroups.reduce((total, group) => total + group.values.length, 0)],
+            ["Add-ons", form.addons.length],
+            ["Base price", formatPrice(form.basePrice)],
+          ].map(([label, value]) => (
+            <div key={label} className="flex justify-between py-2">
+              <dt className="text-white/65">{label}</dt>
+              <dd className="font-semibold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <Button type="submit" className="mt-5 h-12 w-full rounded-full bg-[#E0A458] font-semibold text-[#23201D] hover:bg-[#EAB268]" disabled={saving || uploading}>
+          {saving ? "Saving..." : "Save product"}
+        </Button>
+      </aside>
     </form>
   );
 }

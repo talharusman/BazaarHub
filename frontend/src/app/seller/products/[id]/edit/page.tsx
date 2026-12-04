@@ -12,7 +12,7 @@ function EditProduct({ params }: EditProps) {
 
   return (
     <ProtectedRoute roles={["seller"]}>
-      <h1 className="mb-4 text-2xl font-bold">Edit product</h1>
+      <h1 className="mt-4 mb-6 font-display text-4xl">Edit product</h1>
       <SellerProductForm productId={id} />
     </ProtectedRoute>
   );

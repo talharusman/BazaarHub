@@ -6,7 +6,7 @@ import SellerProductForm from "@/components/SellerProductForm";
 export default function NewProductPage() {
   return (
     <ProtectedRoute roles={["seller"]}>
-      <h1 className="mb-4 text-2xl font-bold">Add product</h1>
+      <h1 className="mt-4 mb-6 font-display text-4xl">Add product</h1>
       <SellerProductForm />
     </ProtectedRoute>
   );

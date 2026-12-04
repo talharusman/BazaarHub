@@ -39,6 +39,11 @@ export default function Navbar() {
         <Link href="/" className="flex h-11 items-center font-display text-2xl">
           Bazaar<span className="text-[#C96F4A]">Hub</span><span className="text-[#E0A458]">.</span>
         </Link>
+        {user?.role === "seller" && (
+          <span className="mr-auto ml-3 hidden rounded-full bg-[#23201D] px-3 py-1 text-xs font-semibold tracking-widest text-[#E0A458] uppercase sm:inline">
+            Seller Studio
+          </span>
+        )}
 
         <div className="flex flex-wrap items-center">
           {!user && (
@@ -56,6 +61,7 @@ export default function Navbar() {
           {user?.role === "seller" && (
             <>
               <Link href="/seller/products" className={linkClass}>My products</Link>
+              <Link href="/seller/products/new" className={linkClass}>Add product</Link>
               <Link href="/seller/orders" className={linkClass}>Orders</Link>
             </>
           )}
