@@ -96,7 +96,8 @@ export type ShippingAddress = {
 
 // One line of an order (title and options are copied from the product)
 export type OrderItem = {
-  product: string;
+  // The buyer orders route sends the pictures too; null if the product was deleted
+  product: string | { _id: string; images: string[] } | null;
   title: string;
   selectedOptions: SelectedOptions;
   assembly: boolean;

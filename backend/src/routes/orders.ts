@@ -106,7 +106,8 @@ router.post("/", requireAuth, requireRole("buyer"), async (req: AuthRequest, res
 router.get("/mine", requireAuth, requireRole("buyer"), async (req: AuthRequest, res: Response) => {
   try {
     await connectDB();
-    res.json(await Order.find({ buyer: req.user?.id }).sort({ createdAt: -1 }));
+    // populate adds the product pictures, so the page can show a photo on each line
+    res.json(await Order.find({ buyer: req.user?.id }).sort({ createdAt: -1 }).populate("items.product", "images"));
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Server error" });
