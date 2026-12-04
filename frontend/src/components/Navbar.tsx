@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Bell, ChevronDown, LogOut, MessageCircle, ShoppingBag } from "lucide-react";
+import { Bell, ChevronDown, Heart, LogOut, MessageCircle, ShoppingBag } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { getUser, clearLogin } from "@/lib/auth";
 import { User } from "@/types";
@@ -113,7 +113,8 @@ export default function Navbar() {
           )}
           {user?.role === "buyer" && (
             <>
-              <Link href="/cart" className={linkClass}>Cart</Link>
+              <button type="button" className={linkClass} onClick={notReady} aria-label="Wishlist"><Heart className="size-5" /></button>
+              <Link href="/cart" className={linkClass} aria-label="Basket"><ShoppingBag className="size-5" /></Link>
               <Link href="/orders" className={linkClass}>My orders</Link>
             </>
           )}
