@@ -129,6 +129,9 @@ export type AdminProduct = {
   _id: string;
   title: string;
   basePrice: number;
+  compareAtPrice: number;
+  category: string;
+  images: string[];
   status: "pending" | "approved" | "hidden";
   seller: { name: string; email: string } | null;
 };

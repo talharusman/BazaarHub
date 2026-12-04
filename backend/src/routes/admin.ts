@@ -48,7 +48,7 @@ router.put("/sellers/:id", async (req: AuthRequest, res: Response) => {
 router.get("/products", async (req: AuthRequest, res: Response) => {
   try {
     await connectDB();
-    const products = await Product.find().select("title basePrice status seller").populate("seller", "name email").sort({ _id: -1 });
+    const products = await Product.find().select("title basePrice compareAtPrice category images status seller").populate("seller", "name email").sort({ _id: -1 });
     res.json(products);
   } catch (error) {
     console.error(error);
@@ -67,7 +67,7 @@ router.put("/products/:id", async (req: AuthRequest, res: Response) => {
     if (!mongoose.isValidObjectId(id)) return res.status(404).json({ error: "Product not found" });
 
     const product = await Product.findByIdAndUpdate(id, { status: req.body.status }, { new: true })
-      .select("title basePrice status seller")
+      .select("title basePrice compareAtPrice category images status seller")
       .populate("seller", "name email");
     if (!product) return res.status(404).json({ error: "Product not found" });
     res.json(product);

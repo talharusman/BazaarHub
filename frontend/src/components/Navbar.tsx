@@ -8,7 +8,7 @@ import { getUser, clearLogin } from "@/lib/auth";
 import { User } from "@/types";
 
 // The user's name chip. Clicking it opens a small menu with "Log out". Used by every role.
-function AccountMenu({ name, onLogout }: { name: string; onLogout: () => void }) {
+export function AccountMenu({ name, onLogout }: { name: string; onLogout: () => void }) {
   const [open, setOpen] = useState(false);
   // First letters of the first two words, for example "Demo Seller" -> "DS"
   const words = name.trim().split(/\s+/);
@@ -119,6 +119,8 @@ export default function Navbar() {
 
   // The sign in and sign up pages have their own brand panel, so no top bar there
   if (pathname === "/login" || pathname === "/signup") return null;
+  // The admin portal has its own sidebar and top bar
+  if (pathname === "/admin") return null;
 
   // Sellers get their own header
   if (user?.role === "seller") return <SellerHeader name={user.name} pathname={pathname} onLogout={logout} />;
