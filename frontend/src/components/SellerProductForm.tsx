@@ -57,13 +57,22 @@ export default function SellerProductForm({ productId }: { productId?: string })
       e.target.value = "";
       return;
     }
-    const data = new FormData();
-    for (const file of Array.from(files)) data.append("images", file);
+    // Vercel refuses requests bigger than about 4.5MB
+    if (Array.from(files).some((file) => file.size > 4 * 1024 * 1024)) {
+      toast.error("Each photo must be 4MB or smaller");
+      e.target.value = "";
+      return;
+    }
 
     setUploading(true);
     try {
-      const result = await api<{ urls: string[] }>("/products/upload", { method: "POST", body: data });
-      setForm((old) => ({ ...old, images: [...old.images, ...result.urls] }));
+      // One photo per request, so every request stays under that limit
+      for (const file of Array.from(files)) {
+        const data = new FormData();
+        data.append("images", file);
+        const result = await api<{ urls: string[] }>("/products/upload", { method: "POST", body: data });
+        setForm((old) => ({ ...old, images: [...old.images, ...result.urls] }));
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Upload failed");
     }

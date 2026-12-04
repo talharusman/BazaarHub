@@ -15,7 +15,8 @@ dotenv.config();
 const app = express();
 
 // Allow the frontend to call this API, and read JSON bodies
-app.use(cors({ origin: process.env.FRONTEND_URL }));
+// A "/" at the end of FRONTEND_URL would not match the browser's address, so it is removed
+app.use(cors({ origin: process.env.FRONTEND_URL?.replace(/\/+$/, "") }));
 app.use(express.json());
 
 // Auth routes: /api/auth/signup, /login, /me
