@@ -1,13 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import RegisterSW from "@/components/RegisterSW";
 import { Toaster } from "@/components/ui/sonner";
 
 // The variable is called --font-sans because shadcn's globals.css uses that name
-const geistSans = Geist({
+const inter = Inter({
   variable: "--font-sans",
+  subsets: ["latin"],
+});
+
+// Font for headings and prices
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
 });
 
@@ -28,7 +34,7 @@ export const viewport: Viewport = {
 // Layout wraps every page: Navbar on top, page content below
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <Navbar />
         <main className="mx-auto w-full max-w-6xl flex-1 p-4">{children}</main>

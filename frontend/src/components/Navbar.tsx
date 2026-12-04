@@ -30,10 +30,10 @@ export default function Navbar() {
   const linkClass = "flex h-11 min-w-11 items-center justify-center px-2 text-sm";
 
   return (
-    <header className="border-b bg-white">
+    <header className="border-b border-[#E6DACB] bg-[#FAF6F1]">
       <nav className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between px-4">
-        <Link href="/" className="flex h-11 items-center text-xl font-bold">
-          BazaarHub
+        <Link href="/" className="flex h-11 items-center font-display text-2xl">
+          Bazaar<span className="text-[#C96F4A]">Hub</span><span className="text-[#E0A458]">.</span>
         </Link>
 
         <div className="flex flex-wrap items-center">
