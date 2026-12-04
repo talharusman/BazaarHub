@@ -89,6 +89,7 @@ function ProductDetail({ id }: { id: string }) {
         method: "POST",
         body: JSON.stringify({ productId: product?._id, selectedOptions: selected, assembly }),
       });
+      window.dispatchEvent(new Event("cart-changed")); // updates the number in the Navbar
       toast.success("Added to basket", { action: { label: "View basket", onClick: () => router.push("/cart") } });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not add to the basket");

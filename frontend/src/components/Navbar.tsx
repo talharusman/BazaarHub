@@ -2,10 +2,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Bell, ChevronDown, Heart, LogOut, MessageCircle, ShoppingBag, User as UserIcon } from "lucide-react";
+import { Bell, ChevronDown, Heart, LogOut, MessageCircle, ShoppingBag, ShoppingCart, User as UserIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { getUser, clearLogin } from "@/lib/auth";
-import { User } from "@/types";
+import { api } from "@/lib/api";
+import { Cart, User } from "@/types";
 
 // The user's name chip. Clicking it opens a small menu with "Log out". Used by every role.
 export function AccountMenu({ name, onLogout }: { name: string; onLogout: () => void }) {
@@ -99,6 +100,20 @@ export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
   const router = useRouter();
   const pathname = usePathname();
+  const [cartCount, setCartCount] = useState(0);
+
+  // Count the products in a buyer's basket: at start, on every page change, and when the basket changes
+  useEffect(() => {
+    if (user?.role !== "buyer") return;
+    const load = () => {
+      api<Cart>("/cart")
+        .then((cart) => setCartCount(cart.items.reduce((sum, item) => sum + item.qty, 0)))
+        .catch(() => {});
+    };
+    load();
+    window.addEventListener("cart-changed", load);
+    return () => window.removeEventListener("cart-changed", load);
+  }, [user, pathname]);
 
   // Read the user at start, and again whenever the login changes
   useEffect(() => {
@@ -135,7 +150,14 @@ export default function Navbar() {
           {(!user || user.role === "buyer") && (
             <>
               <button type="button" className={linkClass} onClick={notReady} aria-label="Wishlist"><Heart className="size-5" /></button>
-              <Link href="/cart" className={linkClass} aria-label="Basket"><ShoppingBag className="size-5" /></Link>
+              <Link href="/cart" className={`${linkClass} relative`} aria-label="Basket">
+                <ShoppingCart className="size-6" />
+                {user && cartCount > 0 && (
+                  <span className="absolute top-0 right-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C96F4A] px-1 text-xs font-bold text-white">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
               <Link href="/orders" className={linkClass}>My orders</Link>
             </>
           )}

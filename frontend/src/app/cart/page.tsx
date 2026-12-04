@@ -89,6 +89,7 @@ function CartContent() {
     if (qty < 1 || qty > 99) return;
     try {
       setCart(await api<Cart>(`/cart/items/${item._id}`, { method: "PUT", body: JSON.stringify({ qty }) }));
+      window.dispatchEvent(new Event("cart-changed"));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not change the quantity");
     }
@@ -98,6 +99,7 @@ function CartContent() {
   async function removeItem(item: CartItem) {
     try {
       setCart(await api<Cart>(`/cart/items/${item._id}`, { method: "DELETE" }));
+      window.dispatchEvent(new Event("cart-changed"));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not remove the item");
     }
