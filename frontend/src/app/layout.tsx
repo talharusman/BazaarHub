@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -36,7 +37,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <Navbar />
+        {/* Suspense is needed because the Navbar reads the current URL */}
+        <Suspense>
+          <Navbar />
+        </Suspense>
         <main className="mx-auto w-full max-w-6xl flex-1 p-4">{children}</main>
         <Toaster />
         <RegisterSW />

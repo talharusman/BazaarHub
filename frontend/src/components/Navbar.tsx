@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { getUser, clearLogin } from "@/lib/auth";
 import { User } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
   const router = useRouter();
+  const pathname = usePathname();
 
   // Read the user at start, and again whenever the login changes
   useEffect(() => {
@@ -28,6 +29,9 @@ export default function Navbar() {
 
   // h-11 and min-w-11 make every link at least 44px (easy to tap)
   const linkClass = "flex h-11 min-w-11 items-center justify-center px-2 text-sm";
+
+  // The sign in and sign up pages have their own brand panel, so no top bar there
+  if (pathname === "/login" || pathname === "/signup") return null;
 
   return (
     <header className="border-b border-[#E6DACB] bg-[#FAF6F1]">
