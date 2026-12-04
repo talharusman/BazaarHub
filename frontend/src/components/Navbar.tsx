@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Bell, ChevronDown, Heart, LogOut, MessageCircle, ShoppingBag, ShoppingCart, User as UserIcon } from "lucide-react";
+import { Bell, ChevronDown, Heart, LogOut, MessageCircle, Package, ShoppingBag, ShoppingCart, User as UserIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { getUser, clearLogin } from "@/lib/auth";
 import { api } from "@/lib/api";
@@ -17,10 +17,10 @@ export function AccountMenu({ name, onLogout }: { name: string; onLogout: () => 
 
   return (
     <div className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Account menu" className="flex h-12 items-center gap-2 rounded-full border border-[#E6DACB] bg-white pr-3 pl-1.5 text-sm font-medium">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Account menu" className="flex h-12 items-center gap-2 rounded-full border border-[#E6DACB] bg-white px-1.5 text-sm sm:gap-2 sm:pr-3 font-medium">
         <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-[#C96F4A] to-[#E0A458] text-xs font-semibold text-white uppercase">{initials}</span>
         <span className="hidden max-w-40 truncate sm:inline">{name}</span>
-        <ChevronDown className={`size-4 ${open ? "rotate-180" : ""}`} />
+        <ChevronDown className={`hidden size-4 sm:block ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
@@ -132,7 +132,7 @@ export default function Navbar() {
   }
 
   // h-11 and min-w-11 make every link at least 44px (easy to tap)
-  const linkClass = "flex h-11 min-w-11 items-center justify-center px-2 text-sm";
+  const linkClass = "flex h-11 min-w-11 items-center justify-center text-sm sm:px-2";
 
   // The sign in and sign up pages have their own brand panel, so no top bar there
   if (pathname === "/login" || pathname === "/signup") return null;
@@ -144,13 +144,13 @@ export default function Navbar() {
 
   return (
     <header className="border-b border-[#E6DACB] bg-[#FAF6F1]">
-      <nav className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between px-4">
-        <Link href="/" className="flex h-11 items-center font-display text-2xl">
+      <nav className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4">
+        <Link href="/" className="flex h-11 items-center font-display text-lg sm:text-2xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" className="mr-2 inline-block size-8 align-middle" />
+          <img src="/logo.svg" alt="" className="mr-1 inline-block size-7 align-middle sm:mr-2 sm:size-8" />
           Bazaar<span className="text-[#C96F4A]">Hub</span><span className="text-[#E0A458]">.</span>
         </Link>
-        <div className="flex flex-wrap items-center">
+        <div className="flex shrink-0 items-center">
           {(!user || user.role === "buyer") && (
             <>
               <button type="button" className={linkClass} onClick={notReady} aria-label="Wishlist"><Heart className="size-5" /></button>
@@ -162,7 +162,10 @@ export default function Navbar() {
                   </span>
                 )}
               </Link>
-              <Link href="/orders" className={linkClass}>My orders</Link>
+              <Link href="/orders" className={linkClass} aria-label="My orders" title="My orders">
+                <Package className="size-5 sm:hidden" />
+                <span className="hidden sm:inline">My orders</span>
+              </Link>
             </>
           )}
           {user?.role === "admin" && (
