@@ -18,18 +18,24 @@ function CheckoutContent() {
   const [placing, setPlacing] = useState(false);
   const router = useRouter();
 
+  // Load the cart, but keep only the lines ticked on the cart page
   useEffect(() => {
     api<Cart>("/cart")
-      .then(setCart)
+      .then((data) => {
+        const saved = sessionStorage.getItem("checkoutItems");
+        const ids: string[] | null = saved ? JSON.parse(saved) : null;
+        setCart(ids ? { ...data, items: data.items.filter((item) => ids.includes(item._id)) } : data);
+      })
       .catch((error) => toast.error(error.message));
   }, []);
 
-  // Send the address to the backend. It makes the orders (one per seller) and empties the cart.
+  // Send the address and the chosen lines. The backend makes the orders and removes those lines from the cart.
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setPlacing(true);
     try {
-      await api("/orders", { method: "POST", body: JSON.stringify({ shippingAddress: form }) });
+      await api("/orders", { method: "POST", body: JSON.stringify({ shippingAddress: form, itemIds: cart?.items.map((item) => item._id) }) });
+      sessionStorage.removeItem("checkoutItems");
       toast.success("Order placed");
       router.push("/orders");
     } catch (error) {
@@ -39,7 +45,7 @@ function CheckoutContent() {
   }
 
   if (!cart) return <Skeleton className="h-40 w-full" />;
-  if (cart.items.length === 0) return <p>Your basket is empty.</p>;
+  if (cart.items.length === 0) return <p>No products selected. Go back to your basket.</p>;
 
   const total = cart.items.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
 

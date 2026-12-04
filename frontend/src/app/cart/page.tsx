@@ -1,17 +1,21 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { Cart, CartItem } from "@/types";
 import { describeOptions, formatPrice } from "@/lib/price";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // The cart: every line shows all the chosen options. Different combinations are different lines.
 function CartContent() {
   const [cart, setCart] = useState<Cart | null>(null);
+  // Lines the buyer has unticked. Everything else is selected, also newly added lines.
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const router = useRouter();
 
   useEffect(() => {
     api<Cart>("/cart")
@@ -38,10 +42,22 @@ function CartContent() {
     }
   }
 
+  // Tick or untick one line
+  function toggle(id: string) {
+    setSkipped((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old, id]));
+  }
+
   if (!cart) return <Skeleton className="h-40 w-full" />;
   if (cart.items.length === 0) return <p>Your basket is empty.</p>;
 
-  const total = cart.items.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+  const chosen = cart.items.filter((item) => !skipped.includes(item._id));
+  const total = chosen.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+
+  // Remember the ticked lines for the checkout page, then go there
+  function goToCheckout() {
+    sessionStorage.setItem("checkoutItems", JSON.stringify(chosen.map((item) => item._id)));
+    router.push("/checkout");
+  }
 
   return (
     <div className="space-y-4 pb-24">
@@ -49,7 +65,11 @@ function CartContent() {
 
       <ul className="space-y-3">
         {cart.items.map((item) => (
-          <li key={item._id} className="flex gap-3 rounded-lg border p-3">
+          <li key={item._id} className="flex gap-3 rounded-lg border bg-white p-3">
+            {/* The label makes the tap area 44px wide */}
+            <label className="flex min-h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
+              <Checkbox className="size-6" aria-label={`Select ${item.product.title}`} checked={!skipped.includes(item._id)} onCheckedChange={() => toggle(item._id)} />
+            </label>
             {item.product.images[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={item.product.images[0]} alt={item.product.title} className="size-20 shrink-0 rounded-md object-cover" />
@@ -80,10 +100,10 @@ function CartContent() {
       {/* Sticky bar: the total and the Checkout button stay at the bottom of the screen */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-          <span className="text-lg font-bold">Total: {formatPrice(total)}</span>
-          <Link href="/checkout" className={buttonVariants({ className: "h-11 px-8" })}>
+          <span className="text-lg font-bold">Total ({chosen.length} selected): {formatPrice(total)}</span>
+          <Button className="h-11 px-8" onClick={goToCheckout} disabled={chosen.length === 0}>
             Checkout
-          </Link>
+          </Button>
         </div>
       </div>
     </div>

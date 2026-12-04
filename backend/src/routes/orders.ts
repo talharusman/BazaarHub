@@ -22,7 +22,8 @@ type NewLine = {
   qty: number;
 };
 
-// Fake checkout: turn my cart into orders (one order per seller). No payment.
+// Fake checkout: turn the chosen cart lines into orders (one order per seller). No payment.
+// Body: { shippingAddress, itemIds }. Without itemIds, the whole cart is ordered.
 router.post("/", requireAuth, requireRole("buyer"), async (req: AuthRequest, res: Response) => {
   try {
     await connectDB();
@@ -43,9 +44,16 @@ router.post("/", requireAuth, requireRole("buyer"), async (req: AuthRequest, res
     const cart = await Cart.findOne({ user: req.user?.id });
     if (!cart || cart.items.length === 0) return res.status(400).json({ error: "Your basket is empty" });
 
+    // Which cart lines the buyer ticked
+    const itemIds: unknown = req.body.itemIds;
+    const chosen = Array.isArray(itemIds)
+      ? cart.items.filter((item: { _id: unknown }) => itemIds.includes(String(item._id)))
+      : [...cart.items];
+    if (chosen.length === 0) return res.status(400).json({ error: "Please choose at least one product" });
+
     // Calculate every price again on the server, and group the lines by seller
     const linesBySeller: Record<string, NewLine[]> = {};
-    for (const item of cart.items) {
+    for (const item of chosen) {
       const product = await Product.findOne({ _id: item.product, status: "approved" });
       if (!product) return res.status(400).json({ error: "A product in your basket is not available any more" });
 
@@ -84,8 +92,8 @@ router.post("/", requireAuth, requireRole("buyer"), async (req: AuthRequest, res
       orders.push(order);
     }
 
-    // Empty the cart
-    cart.items.splice(0, cart.items.length);
+    // Remove only the ordered lines. The others stay in the basket.
+    for (const item of chosen) cart.items.pull(item._id);
     await cart.save();
     res.status(201).json(orders);
   } catch (error) {
