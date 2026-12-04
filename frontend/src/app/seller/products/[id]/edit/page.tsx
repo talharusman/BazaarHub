@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, use } from "react";
+import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import SellerProductForm from "@/components/SellerProductForm";
 
@@ -12,7 +13,9 @@ function EditProduct({ params }: EditProps) {
 
   return (
     <ProtectedRoute roles={["seller"]}>
-      <h1 className="mt-4 mb-6 font-display text-4xl">Edit product</h1>
+      <Link href="/seller/products" className="mt-2 inline-flex h-11 items-center text-sm text-[#7C7267]">← Back to my products</Link>
+      <h1 className="font-display text-4xl">Edit product</h1>
+      <p className="mt-2 mb-6 text-sm text-[#7C7267]">Fill in the details below. Your product is checked by an admin before it goes live.</p>
       <SellerProductForm productId={id} />
     </ProtectedRoute>
   );

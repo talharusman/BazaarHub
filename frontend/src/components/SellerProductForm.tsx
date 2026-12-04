@@ -167,6 +167,10 @@ export default function SellerProductForm({ productId }: { productId?: string })
     setSaving(false);
   }
 
+  // How much of the listing is filled in: 25% for each of these four parts
+  const filled = [form.title && form.description, form.basePrice > 0, form.images.length > 0, form.optionGroups.length > 0];
+  const completeness = filled.filter(Boolean).length * 25;
+
   return (
     <form onSubmit={handleSubmit} className="grid items-start gap-6 pb-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 space-y-6">
@@ -187,6 +191,10 @@ export default function SellerProductForm({ productId }: { productId?: string })
           <div className="space-y-2">
             <Label htmlFor="category">Category</Label>
             <Input id="category" className={inputClass} placeholder="Furniture > Divan Beds" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="sku">SKU (optional)</Label>
+            <Input id="sku" className={inputClass} placeholder="Not implemented yet" readOnly onClick={() => toast.info("This feature is not implemented yet")} />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -210,20 +218,27 @@ export default function SellerProductForm({ productId }: { productId?: string })
         <CardContent className="space-y-4">
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {form.images.map((url, index) => (
-              <div key={url} className="space-y-1">
+              <div key={url} className="relative space-y-1">
+                <span className="absolute top-2 left-2 rounded-full bg-[#23201D]/75 px-2 py-0.5 text-[10px] font-semibold text-white">{index === 0 ? "Cover" : index + 1}</span>
                 {/* Plain img tag: the pictures come from different websites */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt={`Product image ${index + 1}`} className="aspect-square w-full rounded-md border object-cover" />
-                <Button type="button" variant="outline" className="h-11 w-full" onClick={() => removeImage(index)}>
+                <Button type="button" variant="outline" className="h-11 w-full rounded-full" onClick={() => removeImage(index)}>
                   Remove
                 </Button>
               </div>
             ))}
+            {form.images.length < 8 && (
+              <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#E6DACB] bg-[#FAF6F1] text-xs font-medium text-[#7C7267] hover:border-[#C96F4A]">
+                <span className="text-2xl">+</span>
+                Add photo
+                <input type="file" accept="image/*" multiple className="sr-only" disabled={uploading} onChange={handleFiles} />
+              </label>
+            )}
           </div>
-          <Input type="file" accept="image/*" multiple className="h-11" disabled={uploading || form.images.length >= 8} onChange={handleFiles} />
           {uploading && <p className="text-sm">Uploading...</p>}
-          <Button type="button" variant="outline" className="h-11 w-full" onClick={handleDescribe} disabled={describing || uploading || form.images.length === 0}>
-            {describing ? "Looking at the photo..." : "Generate title and description from photo"}
+          <Button type="button" variant="outline" className="h-11 rounded-full border-[#C96F4A]/40 bg-[#C96F4A]/10 px-5 font-semibold text-[#A8522F]" onClick={handleDescribe} disabled={describing || uploading || form.images.length === 0}>
+            {describing ? "Looking at the photo..." : "✨ Generate title and description from photo"}
           </Button>
           <p className="text-sm text-gray-500">The AI uses your first photo. It fills the Title and Description above, and you can edit them.</p>
         </CardContent>
@@ -306,6 +321,13 @@ export default function SellerProductForm({ productId }: { productId?: string })
       {/* Summary box with the save button. It stays in view on wide screens. */}
       <aside className="rounded-xl bg-[#23201D] p-6 text-[#FAF6F1] lg:sticky lg:top-4">
         <p className="font-display text-xl">Ready to publish?</p>
+        <div className="mt-4 flex justify-between text-xs text-white/60">
+          <span>Listing completeness</span>
+          <span>{completeness}%</span>
+        </div>
+        <div className="mt-2 h-1.5 rounded-full bg-white/15">
+          <div className="h-full rounded-full bg-gradient-to-r from-[#E0A458] to-[#C96F4A]" style={{ width: `${completeness}%` }} />
+        </div>
         <dl className="mt-4 divide-y divide-white/10 text-sm">
           {[
             ["Photos", `${form.images.length} of 8`],
@@ -323,6 +345,9 @@ export default function SellerProductForm({ productId }: { productId?: string })
         <Button type="submit" className="mt-5 h-12 w-full rounded-full bg-[#E0A458] font-semibold text-[#23201D] hover:bg-[#EAB268]" disabled={saving || uploading}>
           {saving ? "Saving..." : "Save product"}
         </Button>
+        <button type="button" className="mt-2 h-11 w-full rounded-full border border-white/30 text-sm font-semibold hover:bg-white/10" onClick={() => toast.info("This feature is not implemented yet")}>
+          Save as draft
+        </button>
       </aside>
     </form>
   );
