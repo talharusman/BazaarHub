@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Bell, ChevronDown, Heart, LogOut, MessageCircle, ShoppingBag } from "lucide-react";
+import { Bell, ChevronDown, Heart, LogOut, MessageCircle, ShoppingBag, User as UserIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { getUser, clearLogin } from "@/lib/auth";
 import { User } from "@/types";
@@ -132,13 +132,7 @@ export default function Navbar() {
           Bazaar<span className="text-[#C96F4A]">Hub</span><span className="text-[#E0A458]">.</span>
         </Link>
         <div className="flex flex-wrap items-center">
-          {!user && (
-            <>
-              <Link href="/login" className={linkClass}>Login</Link>
-              <Link href="/signup" className={linkClass}>Sign up</Link>
-            </>
-          )}
-          {user?.role === "buyer" && (
+          {(!user || user.role === "buyer") && (
             <>
               <button type="button" className={linkClass} onClick={notReady} aria-label="Wishlist"><Heart className="size-5" /></button>
               <Link href="/cart" className={linkClass} aria-label="Basket"><ShoppingBag className="size-5" /></Link>
@@ -149,6 +143,12 @@ export default function Navbar() {
             <Link href="/admin" className={linkClass}>Admin</Link>
           )}
           {user && <AccountMenu name={user.name} onLogout={logout} />}
+          {/* Not logged in: a person icon where the name would be. It opens the sign in page. */}
+          {!user && (
+            <Link href="/login" className={linkClass} aria-label="Sign in" title="Sign in">
+              <UserIcon className="size-5" />
+            </Link>
+          )}
         </div>
       </nav>
     </header>
