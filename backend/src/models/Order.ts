@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 // One line of an order. Title and options are copied, so later edits of the product do not change old orders.
+// minimize: false keeps an empty {} (a product with no options). By default Mongoose removes it.
 const itemSchema = new mongoose.Schema({
   product: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
   title: { type: String, required: true },
@@ -8,7 +9,7 @@ const itemSchema = new mongoose.Schema({
   assembly: { type: Boolean, default: false },
   unitPrice: { type: Number, required: true },
   qty: { type: Number, required: true, min: 1 },
-});
+}, { minimize: false });
 
 // One order belongs to one buyer and one seller
 const orderSchema = new mongoose.Schema(
@@ -27,7 +28,7 @@ const orderSchema = new mongoose.Schema(
       phone: { type: String, default: "" },
     },
   },
-  { timestamps: true } // adds createdAt and updatedAt
+  { timestamps: true, minimize: false } // adds createdAt and updatedAt
 );
 
 // Reuse the model if it already exists (needed when the code reloads)
