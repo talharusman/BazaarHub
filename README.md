@@ -71,6 +71,7 @@ This creates four accounts, four products, one basket and one order, using place
 | | `GROQ_API_KEY` | AI photo description |
 | | `GROQ_MODEL` | Optional. Leave empty for the default model |
 | `frontend/.env.local` | `NEXT_PUBLIC_API_URL` | Backend address ending in `/api`, no trailing slash |
+| | `NEXT_PUBLIC_SITE_URL` | This website's address, used for share pictures |
 
 ## Test accounts
 

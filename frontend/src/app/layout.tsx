@@ -23,6 +23,8 @@ const description =
 
 // Page title and description for search engines, the share picture, the icons and the PWA settings
 export const metadata: Metadata = {
+  // The site's address, put in front of share pictures
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: "BazaarHub | Furniture marketplace",
   description,
   applicationName: "BazaarHub",
