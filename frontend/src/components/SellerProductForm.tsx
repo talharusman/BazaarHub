@@ -238,7 +238,7 @@ export default function SellerProductForm({ productId }: { productId?: string })
           </div>
           {uploading && <p className="text-sm">Uploading...</p>}
           <Button type="button" variant="outline" className="h-11 rounded-full border-[#C96F4A]/40 bg-[#C96F4A]/10 px-5 font-semibold text-[#A8522F]" onClick={handleDescribe} disabled={describing || uploading || form.images.length === 0}>
-            {describing ? "Looking at the photo..." : "✨ Generate title and description from photo"}
+            {describing ? "Looking at the photo..." : "Generate title and description from photo"}
           </Button>
           <p className="text-sm text-gray-500">The AI uses your first photo. It fills the Title and Description above, and you can edit them.</p>
         </CardContent>
