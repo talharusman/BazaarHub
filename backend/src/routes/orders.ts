@@ -118,7 +118,7 @@ router.get("/mine", requireAuth, requireRole("buyer"), async (req: AuthRequest, 
 router.get("/seller", requireAuth, requireRole("seller"), async (req: AuthRequest, res: Response) => {
   try {
     await connectDB();
-    res.json(await Order.find({ seller: req.user?.id }).sort({ createdAt: -1 }));
+    res.json(await Order.find({ seller: req.user?.id }).sort({ createdAt: -1 }).populate("items.product", "images"));
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Server error" });
