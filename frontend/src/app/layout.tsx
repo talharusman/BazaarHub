@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
+import Navbar, { Footer } from "@/components/Navbar";
 import RegisterSW from "@/components/RegisterSW";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -42,6 +42,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Navbar />
         </Suspense>
         <main className="mx-auto w-full max-w-6xl flex-1 p-4">{children}</main>
+        <Suspense>
+          <Footer />
+        </Suspense>
         <Toaster />
         <RegisterSW />
       </body>

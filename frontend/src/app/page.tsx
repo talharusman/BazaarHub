@@ -86,19 +86,6 @@ function TrustBar() {
   );
 }
 
-// Dark block at the bottom of the home page
-function Footer() {
-  return (
-    <footer className="rounded-2xl bg-[#23201D] px-6 py-10 text-[#FAF6F1]">
-      <p className="font-display text-2xl">Bazaar<span className="text-[#C96F4A]">Hub</span><span className="text-[#E0A458]">.</span></p>
-      <p className="mt-3 max-w-sm text-sm text-white/60">
-        A multi-vendor marketplace where independent sellers meet customers who care about quality.
-      </p>
-      <p className="mt-8 border-t border-white/15 pt-4 text-xs text-white/50">BazaarHub demo project. No real payments.</p>
-    </footer>
-  );
-}
-
 // Home page: search box, filters and the list of approved products.
 // It is a client component because it uses state and fetches data in the browser.
 export default function HomePage() {
@@ -206,8 +193,6 @@ export default function HomePage() {
         </div>
       )}
       </section>
-
-      <Footer />
     </div>
   );
 }

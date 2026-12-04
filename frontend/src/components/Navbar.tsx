@@ -154,3 +154,57 @@ export default function Navbar() {
     </header>
   );
 }
+
+// The three link columns of the footer. A link without "href" is not built yet.
+const footerColumns = [
+  { title: "Shop", links: [{ label: "Beds & frames" }, { label: "Bedding" }, { label: "Bath" }, { label: "Lighting" }, { label: "Sale" }] },
+  { title: "Help", links: [{ label: "Track my order", href: "/orders" }, { label: "Delivery & returns" }, { label: "Contact support" }, { label: "Buyer protection" }] },
+  { title: "Sell with us", links: [{ label: "Become a seller", href: "/signup" }, { label: "Seller handbook" }, { label: "Fees & payouts" }] },
+];
+
+// The one footer for the whole app (it is placed in layout.tsx)
+export function Footer() {
+  const pathname = usePathname();
+  // The admin portal fills the whole screen, so it has no footer
+  if (pathname === "/admin") return null;
+
+  // These pages have a bar fixed to the bottom, so the footer needs extra space under it
+  const hasBottomBar = pathname === "/cart" || pathname === "/checkout" || pathname.startsWith("/products/");
+  const linkClass = "flex min-h-11 items-center text-sm text-white/60 hover:text-white";
+
+  return (
+    <footer className={`mt-10 bg-[#23201D] px-4 pt-12 text-white/60 ${hasBottomBar ? "pb-28" : "pb-6"}`}>
+      <div className="mx-auto max-w-6xl">
+        <div className="grid gap-8 border-b border-white/10 pb-8 sm:grid-cols-2 md:grid-cols-[1.7fr_1fr_1fr_1fr]">
+          <div>
+            <p className="font-display text-3xl text-[#FAF6F1]">Bazaar<span className="text-[#C96F4A]">Hub</span>.</p>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed">
+              A marketplace for independent furniture and homeware makers. Small workshops, honest materials, made to last.
+            </p>
+          </div>
+          {footerColumns.map((column) => (
+            <div key={column.title}>
+              <p className="mb-2 text-xs font-semibold tracking-widest text-[#E0A458] uppercase">{column.title}</p>
+              {column.links.map((link: { label: string; href?: string }) =>
+                link.href ? (
+                  <Link key={link.label} href={link.href} className={linkClass}>{link.label}</Link>
+                ) : (
+                  <button key={link.label} type="button" onClick={notReady} className={linkClass}>{link.label}</button>
+                )
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-5 text-xs text-white/45">
+          <p>© 2026 BazaarHub. All rights reserved.</p>
+          <div className="flex flex-wrap gap-3">
+            {["Privacy", "Terms", "Cookies", "Accessibility"].map((name) => (
+              <button key={name} type="button" onClick={notReady} className="h-11 hover:text-white">{name}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
