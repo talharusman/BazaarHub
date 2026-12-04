@@ -43,7 +43,7 @@ export default function LoginPage() {
     <div className="grid overflow-hidden rounded-2xl border border-[#E6DACB] md:min-h-[85vh] md:grid-cols-2">
       {/* Brand panel: the short version on phones, the full text on wide screens */}
       <aside className="flex flex-col gap-6 bg-[#2A2521] bg-[radial-gradient(circle_at_18%_12%,rgba(224,164,88,.3),transparent_60%),radial-gradient(circle_at_88%_92%,rgba(201,111,74,.42),transparent_62%)] p-7 text-[#FAF6F1] md:p-12">
-        <Link href="/" className="font-display text-2xl">
+        <Link href="/" className="flex h-11 items-center font-display text-2xl">
           Bazaar<span className="text-[#E0A458]">Hub</span><span className="text-[#C96F4A]">.</span>
         </Link>
         <div className="md:my-auto">

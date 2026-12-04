@@ -115,13 +115,13 @@ function Dashboard({ sellers, products, open }: DashboardProps) {
         <Card label="Revenue" value="—" note="Coming soon" />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.55fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.55fr_1fr]">
         <button type="button" onClick={() => open("Sales")} className={`${panelClass} flex min-h-72 flex-col items-center justify-center p-6`}>
           <ChartColumn className="size-8 text-[#A8522F]" />
           <span className="mt-3 font-display text-xl">Sales data coming soon</span>
           <span className="mt-1 text-sm text-[#7C7267]">No invented numbers are shown.</span>
         </button>
-        <div className={`${panelClass} p-5`}>
+        <div className={`${panelClass} min-w-0 p-5`}>
           <h2 className="font-display text-lg">Newest products</h2>
           <ul className="mt-2 divide-y divide-[#E6DACB]">
             {products.slice(0, 4).map((p) => (

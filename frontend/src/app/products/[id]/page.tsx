@@ -125,7 +125,7 @@ function ProductDetail({ id }: { id: string }) {
       {/* pb-28 leaves room so the sticky bar does not cover the end of the page */}
       <div className="space-y-8 pb-28">
         <nav className="flex flex-wrap items-center gap-2 text-xs text-[#7C7267]">
-          <Link href="/" className="flex h-11 items-center">Home</Link>
+          <Link href="/" className="flex h-11 min-w-11 items-center">Home</Link>
           <span>›</span>
           <span>{product.category}</span>
           <span>›</span>

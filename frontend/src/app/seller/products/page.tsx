@@ -83,8 +83,8 @@ function SellerProductsContent() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {p.images[0] && <img src={p.images[0]} alt="" className="size-full object-cover" />}
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-lg">{p.title}</p>
+              <div className="min-w-0 flex-1 basis-48">
+                <p className="font-display text-lg leading-snug md:truncate">{p.title}</p>
                 <p className="truncate text-xs text-[#7C7267]">{[p.category, `${p.optionGroups.length} option groups`].filter(Boolean).join(" · ")}</p>
               </div>
               <div>

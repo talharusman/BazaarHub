@@ -144,7 +144,7 @@ export default function HomePage() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {filters.categories.map((c) => (
             <a key={c} href="#catalogue" onClick={() => pickCategory(c)} className="flex min-h-36 items-end rounded-xl bg-gradient-to-br from-[#F1E9DF] to-[#E3D2BE] p-5 font-display text-xl transition hover:-translate-y-1 hover:shadow-lg">
-              {c}
+              {c.split(">").pop()?.trim()}
             </a>
           ))}
         </div>

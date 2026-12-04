@@ -132,7 +132,7 @@ function OrdersContent() {
   return (
     <div className="space-y-6 pb-8">
       <nav className="flex items-center gap-2 text-xs text-[#7C7267]">
-        <Link href="/" className="flex h-11 items-center">Home</Link>
+        <Link href="/" className="flex h-11 min-w-11 items-center">Home</Link>
         <span>/</span>
         <span className="font-medium text-[#23201D]">My orders</span>
       </nav>

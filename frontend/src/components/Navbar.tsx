@@ -192,7 +192,7 @@ export function Footer() {
 
   // These pages have a bar fixed to the bottom, so the footer needs extra space under it
   const hasBottomBar = pathname === "/cart" || pathname === "/checkout" || pathname.startsWith("/products/");
-  const linkClass = "flex min-h-11 items-center text-sm text-white/60 hover:text-white";
+  const linkClass = "flex min-h-11 min-w-11 items-center text-sm text-white/60 hover:text-white";
 
   return (
     <footer className={`mt-10 bg-[#23201D] px-4 pt-12 text-white/60 ${hasBottomBar ? "pb-28" : "pb-6"}`}>
@@ -222,7 +222,7 @@ export function Footer() {
           <p>© 2026 BazaarHub. All rights reserved.</p>
           <div className="flex flex-wrap gap-3">
             {["Privacy", "Terms", "Cookies", "Accessibility"].map((name) => (
-              <button key={name} type="button" onClick={notReady} className="h-11 hover:text-white">{name}</button>
+              <button key={name} type="button" onClick={notReady} className="h-11 min-w-11 hover:text-white">{name}</button>
             ))}
           </div>
         </div>
