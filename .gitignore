@@ -5,3 +5,9 @@ dist
 .next
 .vercel
 *.log
+
+# Private notes and AI instruction files (kept on this computer only)
+CLAUDE.md
+AGENTS.md
+MEETING_QUESTIONS.md
+VIDEO_SCRIPT.md
