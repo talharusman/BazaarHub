@@ -6,7 +6,37 @@ import { Bell, ChevronDown, Heart, LogOut, MessageCircle, ShoppingBag } from "lu
 import { usePathname, useRouter } from "next/navigation";
 import { getUser, clearLogin } from "@/lib/auth";
 import { User } from "@/types";
-import { Button } from "@/components/ui/button";
+
+// The user's name chip. Clicking it opens a small menu with "Log out". Used by every role.
+function AccountMenu({ name, onLogout }: { name: string; onLogout: () => void }) {
+  const [open, setOpen] = useState(false);
+  // First letters of the first two words, for example "Demo Seller" -> "DS"
+  const words = name.trim().split(/\s+/);
+  const initials = words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2);
+
+  return (
+    <div className="relative">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Account menu" className="flex h-12 items-center gap-2 rounded-full border border-[#E6DACB] bg-white pr-3 pl-1.5 text-sm font-medium">
+        <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-[#C96F4A] to-[#E0A458] text-xs font-semibold text-white uppercase">{initials}</span>
+        <span className="hidden max-w-40 truncate sm:inline">{name}</span>
+        <ChevronDown className={`size-4 ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <>
+          {/* Invisible layer: a click anywhere else closes the menu */}
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div className="absolute top-full right-0 z-50 mt-2 w-48 rounded-xl border border-[#E6DACB] bg-white p-1 shadow-xl">
+            <p className="truncate border-b border-[#E6DACB] px-3 py-2 text-xs text-[#7C7267]">{name}</p>
+            <button type="button" onClick={() => { setOpen(false); onLogout(); }} className="flex h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-[#F1E9DF]">
+              <LogOut className="size-4" /> Log out
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 // Tabs in the seller header. A tab without "href" is not built yet.
 const sellerTabs = [
@@ -41,12 +71,7 @@ function SellerHeader({ name, pathname, onLogout }: { name: string; pathname: st
           <div className="ml-auto flex items-center gap-1">
             <button type="button" className={iconClass} onClick={notReady} aria-label="Messages"><MessageCircle className="size-5" /></button>
             <button type="button" className={iconClass} onClick={notReady} aria-label="Notifications"><Bell className="size-5" /></button>
-            <button type="button" onClick={notReady} className="flex h-11 items-center gap-2 rounded-full border border-[#E6DACB] bg-white pr-3 pl-1.5 text-sm font-medium">
-              <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-[#C96F4A] to-[#E0A458] text-xs font-semibold text-white uppercase">{name.slice(0, 2)}</span>
-              <span className="hidden sm:inline">{name}</span>
-              <ChevronDown className="size-3" />
-            </button>
-            <button type="button" className={iconClass} onClick={onLogout} aria-label="Log out" title="Log out"><LogOut className="size-5" /></button>
+            <AccountMenu name={name} onLogout={onLogout} />
           </div>
         </div>
 
@@ -121,12 +146,7 @@ export default function Navbar() {
           {user?.role === "admin" && (
             <Link href="/admin" className={linkClass}>Admin</Link>
           )}
-          {user && (
-            <>
-              <span className="hidden px-2 text-sm text-gray-500 sm:inline">{user.name}</span>
-              <Button variant="outline" className="h-11" onClick={logout}>Log out</Button>
-            </>
-          )}
+          {user && <AccountMenu name={user.name} onLogout={logout} />}
         </div>
       </nav>
     </header>
