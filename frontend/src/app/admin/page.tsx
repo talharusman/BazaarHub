@@ -5,8 +5,8 @@ import { toast } from "sonner";
 import { Bell, ChartColumn, CreditCard, LayoutDashboard, Menu, MessageCircle, Package, Settings, ShoppingBag, Store, Tags, User, ClipboardList } from "lucide-react";
 import { api } from "@/lib/api";
 import { clearLogin, getUser } from "@/lib/auth";
-import { AdminProduct, SellerRow } from "@/types";
-import { formatPrice } from "@/lib/price";
+import { AdminOrder, AdminProduct, BuyerRow, SellerRow } from "@/types";
+import { describeOptions, formatPrice } from "@/lib/price";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { AccountMenu } from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-// The sidebar. Only Dashboard, Sellers and Products are built.
+// The sidebar. Views listed in "built" work; the others show "Feature not completed".
 const menu = [
   { title: "Overview", items: [{ name: "Dashboard", icon: LayoutDashboard }] },
   {
@@ -31,6 +31,8 @@ const menu = [
   { title: "Support", items: [{ name: "Messages", icon: MessageCircle }, { name: "Settings", icon: Settings }] },
 ];
 
+const built = ["Dashboard", "Sellers", "Products", "Buyers", "Orders", "Categories"];
+
 const panelClass = "rounded-xl border border-[#E6DACB] bg-white";
 const buttonClass = "h-11 rounded-full px-4 text-xs font-semibold";
 const primaryClass = `${buttonClass} bg-[#C96F4A] text-white hover:bg-[#A8522F]`;
@@ -41,6 +43,10 @@ const statusClass: Record<string, string> = {
   pending: "bg-[#E0A458]/20 text-[#8A5F1E]",
   waiting: "bg-[#E0A458]/20 text-[#8A5F1E]",
   hidden: "bg-[#F1E9DF] text-[#7C7267]",
+  New: "bg-[#C96F4A]/15 text-[#A8522F]",
+  Confirmed: "bg-[#E0A458]/20 text-[#8A5F1E]",
+  Shipped: "bg-[#23201D]/10 text-[#23201D]",
+  Delivered: "bg-[#2F6B4F]/10 text-[#2F6B4F]",
 };
 
 // Small rounded label showing a status
@@ -90,11 +96,14 @@ function NotReady({ name, onBack }: { name: string; onBack: () => void }) {
   );
 }
 
-type DashboardProps = { sellers: SellerRow[]; products: AdminProduct[]; open: (view: string) => void };
+type DashboardProps = { sellers: SellerRow[]; products: AdminProduct[]; orders: AdminOrder[]; open: (view: string) => void };
 
-// Dashboard: counts taken from the two lists. Sales and orders are not built, so they show a dash.
-function Dashboard({ sellers, products, open }: DashboardProps) {
+// Dashboard: counts taken from the lists. Revenue, sales charts and refunds are not built (no real payments).
+function Dashboard({ sellers, products, orders, open }: DashboardProps) {
   const count = (status: string) => products.filter((p) => p.status === status).length;
+  const now = new Date();
+  const thisMonth = orders.filter((o) => new Date(o.createdAt).getMonth() === now.getMonth() && new Date(o.createdAt).getFullYear() === now.getFullYear()).length;
+  const average = orders.length ? formatPrice(orders.reduce((sum, o) => sum + o.total, 0) / orders.length) : "—";
 
   return (
     <div className="space-y-5">
@@ -135,11 +144,14 @@ function Dashboard({ sellers, products, open }: DashboardProps) {
       </div>
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        {["Total orders", "Orders this month", "Average order value", "Refunds issued"].map((label) => (
-          <button key={label} type="button" onClick={() => open(label)} className="text-left">
-            <Card label={label} value="—" note="Coming soon" />
-          </button>
-        ))}
+        <button type="button" onClick={() => open("Orders")} className="text-left">
+          <Card label="Total orders" value={orders.length} note="All sellers" />
+        </button>
+        <Card label="Orders this month" value={thisMonth} note="Placed this month" />
+        <Card label="Average order value" value={average} note="Demo checkout, no payments" />
+        <button type="button" onClick={() => open("Refunds issued")} className="text-left">
+          <Card label="Refunds issued" value="—" note="Coming soon" />
+        </button>
       </div>
     </div>
   );
@@ -329,10 +341,153 @@ function Products({ products, change, open }: ProductsProps) {
   );
 }
 
+// Buyers table: who they are and what they ordered
+function Buyers({ buyers, orders }: { buyers: BuyerRow[]; orders: AdminOrder[] }) {
+  const [query, setQuery] = useState("");
+  const shown = buyers.filter((b) => `${b.name} ${b.email}`.toLowerCase().includes(query.toLowerCase()));
+  const ordersOf = (buyer: BuyerRow) => orders.filter((o) => o.buyer?.email === buyer.email);
+
+  return (
+    <div className="space-y-5">
+      <Heading eyebrow="Marketplace" title="Buyers" text="Every buyer account and their orders." />
+      <div className={`${panelClass} overflow-hidden`}>
+        <Toolbar query={query} setQuery={setQuery} chips={[]} chip="" setChip={() => {}} count={shown.length} />
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Buyer</TableHead>
+              <TableHead>Orders</TableHead>
+              <TableHead className="text-right">Order value</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {shown.map((buyer) => (
+              <TableRow key={buyer._id}>
+                <TableCell>
+                  <p className="font-display text-base">{buyer.name}</p>
+                  <p className="text-xs text-[#7C7267]">{buyer.email}</p>
+                </TableCell>
+                <TableCell>{ordersOf(buyer).length}</TableCell>
+                <TableCell className="text-right">{formatPrice(ordersOf(buyer).reduce((sum, o) => sum + o.total, 0))}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {shown.length === 0 && <p className="p-10 text-center text-[#7C7267]">No buyers match that.</p>}
+      </div>
+    </div>
+  );
+}
+
+// Orders table: every order in the marketplace. The admin only looks; the seller changes the status.
+function Orders({ orders }: { orders: AdminOrder[] }) {
+  const [query, setQuery] = useState("");
+  const [chip, setChip] = useState("all");
+  const [detailId, setDetailId] = useState("");
+  const orderNumber = (order: AdminOrder) => `#${order._id.slice(-6).toUpperCase()}`;
+
+  const shown = orders.filter((o) => {
+    const text = [orderNumber(o), o.buyer?.name, o.seller?.name, ...o.items.map((i) => i.title)].join(" ");
+    return (chip === "all" || o.status === chip) && text.toLowerCase().includes(query.toLowerCase());
+  });
+  const detail = orders.find((o) => o._id === detailId);
+
+  return (
+    <div className="space-y-5">
+      <Heading eyebrow="Sales" title="Orders" text="Every order. Sellers update the status." />
+      <div className={`${panelClass} overflow-hidden`}>
+        <Toolbar query={query} setQuery={setQuery} chips={["all", "New", "Confirmed", "Shipped", "Delivered"]} chip={chip} setChip={setChip} count={shown.length} />
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Order</TableHead>
+              <TableHead>Buyer</TableHead>
+              <TableHead>Seller</TableHead>
+              <TableHead>Total</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {shown.map((order) => (
+              <TableRow key={order._id}>
+                <TableCell>
+                  <p className="font-display text-base">{orderNumber(order)}</p>
+                  <p className="text-xs text-[#7C7267]">{new Date(order.createdAt).toLocaleDateString("en-GB", { dateStyle: "medium" })}</p>
+                </TableCell>
+                <TableCell>{order.buyer?.name ?? "Unknown"}</TableCell>
+                <TableCell>{order.seller?.name ?? "Unknown"}</TableCell>
+                <TableCell>{formatPrice(order.total)}</TableCell>
+                <TableCell><Status value={order.status} /></TableCell>
+                <TableCell className="text-right">
+                  <Button variant="outline" className={buttonClass} onClick={() => setDetailId(order._id)}>View details</Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {shown.length === 0 && <p className="p-10 text-center text-[#7C7267]">No orders match that.</p>}
+      </div>
+
+      <Dialog open={Boolean(detail)} onOpenChange={() => setDetailId("")}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogTitle className="font-display text-xl">{detail && `Order ${orderNumber(detail)}`}</DialogTitle>
+          {detail && (
+            <div className="space-y-3 text-sm">
+              {detail.items.map((item, index) => (
+                <div key={index}>
+                  <p className="font-semibold">{item.qty} x {item.title} - {formatPrice(item.unitPrice * item.qty)}</p>
+                  <p className="text-xs text-[#7C7267]">{describeOptions(item.selectedOptions, item.assembly).join(", ")}</p>
+                </div>
+              ))}
+              <p className="font-display text-lg">Total: {formatPrice(detail.total)}</p>
+              <Status value={detail.status} />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+// Categories table: taken from the products, so there is nothing extra to store
+function Categories({ products }: { products: AdminProduct[] }) {
+  const names = [...new Set(products.map((p) => p.category || "No category"))].sort();
+  const inCategory = (name: string) => products.filter((p) => (p.category || "No category") === name);
+
+  return (
+    <div className="space-y-5">
+      <Heading eyebrow="Catalogue" title="Categories" text="The categories sellers have used on their products." />
+      <div className={`${panelClass} overflow-hidden`}>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Category</TableHead>
+              <TableHead>Products</TableHead>
+              <TableHead className="text-right">Approved</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {names.map((name) => (
+              <TableRow key={name}>
+                <TableCell className="font-display text-base">{name}</TableCell>
+                <TableCell>{inCategory(name).length}</TableCell>
+                <TableCell className="text-right">{inCategory(name).filter((p) => p.status === "approved").length}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}
+
 // The admin portal: sidebar, top bar and the chosen view
 function AdminContent() {
   const [sellers, setSellers] = useState<SellerRow[]>([]);
   const [products, setProducts] = useState<AdminProduct[]>([]);
+  const [buyers, setBuyers] = useState<BuyerRow[]>([]);
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [view, setView] = useState("Dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
   const router = useRouter();
@@ -340,6 +495,8 @@ function AdminContent() {
   useEffect(() => {
     api<SellerRow[]>("/admin/sellers").then(setSellers).catch((error) => toast.error(error.message));
     api<AdminProduct[]>("/admin/products").then(setProducts).catch((error) => toast.error(error.message));
+    api<BuyerRow[]>("/admin/buyers").then(setBuyers).catch((error) => toast.error(error.message));
+    api<AdminOrder[]>("/admin/orders").then(setOrders).catch((error) => toast.error(error.message));
   }, []);
 
   // Show another view and close the phone menu
@@ -376,7 +533,7 @@ function AdminContent() {
     }
   }
 
-  const badges: Record<string, number> = { Sellers: sellers.length, Products: products.length };
+  const badges: Record<string, number> = { Sellers: sellers.length, Products: products.length, Buyers: buyers.length, Orders: orders.length };
 
   return (
     // fixed inset-0 lets the portal use the whole screen
@@ -417,10 +574,13 @@ function AdminContent() {
         </header>
 
         <main className="flex-1 overflow-y-auto p-4 md:p-8">
-          {view === "Dashboard" && <Dashboard sellers={sellers} products={products} open={open} />}
+          {view === "Dashboard" && <Dashboard sellers={sellers} products={products} orders={orders} open={open} />}
+          {view === "Buyers" && <Buyers buyers={buyers} orders={orders} />}
+          {view === "Orders" && <Orders orders={orders} />}
+          {view === "Categories" && <Categories products={products} />}
           {view === "Sellers" && <Sellers sellers={sellers} products={products} change={changeSeller} open={open} />}
           {view === "Products" && <Products products={products} change={changeProduct} open={open} />}
-          {!["Dashboard", "Sellers", "Products"].includes(view) && <NotReady name={view} onBack={() => open("Dashboard")} />}
+          {!built.includes(view) && <NotReady name={view} onBack={() => open("Dashboard")} />}
         </main>
       </div>
     </div>

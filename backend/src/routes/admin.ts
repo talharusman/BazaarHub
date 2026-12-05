@@ -2,6 +2,7 @@ import { Router, Response } from "express";
 import mongoose from "mongoose";
 import User from "../models/User";
 import Product from "../models/Product";
+import Order from "../models/Order";
 import { requireAuth, requireRole, AuthRequest } from "../middleware/auth";
 import { connectDB } from "../db";
 
@@ -38,6 +39,30 @@ router.put("/sellers/:id", async (req: AuthRequest, res: Response) => {
     ).select("name email approved");
     if (!seller) return res.status(404).json({ error: "Seller not found" });
     res.json(seller);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// List all buyers (without their password hash)
+router.get("/buyers", async (req: AuthRequest, res: Response) => {
+  try {
+    await connectDB();
+    res.json(await User.find({ role: "buyer" }).select("name email").sort({ _id: -1 }));
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// List all orders, newest first, with the names of the buyer and the seller
+router.get("/orders", async (req: AuthRequest, res: Response) => {
+  try {
+    await connectDB();
+    // select: the delivery address and phone are not sent, because the admin page does not need them
+    const orders = await Order.find().select("buyer seller items total status createdAt").sort({ createdAt: -1 }).populate("buyer", "name email").populate("seller", "name email");
+    res.json(orders);
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Server error" });

@@ -136,3 +136,21 @@ export type AdminProduct = {
   status: "pending" | "approved" | "hidden";
   seller: { name: string; email: string } | null;
 };
+
+// One buyer in the admin portal
+export type BuyerRow = {
+  _id: string;
+  name: string;
+  email: string;
+};
+
+// One order in the admin portal: buyer and seller come with their names (null if the account is gone)
+export type AdminOrder = {
+  _id: string;
+  buyer: { name: string; email: string } | null;
+  seller: { name: string; email: string } | null;
+  items: OrderItem[];
+  total: number;
+  status: OrderStatus;
+  createdAt: string;
+};
